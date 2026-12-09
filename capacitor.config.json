@@ -1,0 +1,10 @@
+{
+  "appId": "com.ldb.leveluptracker",
+  "appName": "LDB Level Up",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#D9FF00"
+    }
+  }
+}
