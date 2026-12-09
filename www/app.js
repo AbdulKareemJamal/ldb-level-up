@@ -1,12 +1,12 @@
-const STORAGE_KEY = 'ldb_levelup_state_v6';
+const STORAGE_KEY = 'ldb_levelup_state_v8';
 const MAX_SHIELDS = 3;
 const REBIRTH_MIN_LEVEL = 5;
 
 const DIFFICULTY_BASE_EXP = {
-  light: 12,
-  medium: 25,
-  heavy: 60,
-  special: 250,
+  light: 10,
+  medium: 20,
+  heavy: 45,
+  special: 120,
   bad: -15
 };
 
@@ -59,7 +59,7 @@ const I18N = {
     rebirthBtn: 'Rebirth (Min. Lv.5)',
     resetProgressBtn: 'Reset EXP & Streak',
     resetAllBtn: 'Reset Total',
-    rebirthBonusNote: 'Bonus kecil Rebirth: +1 EXP/quest positif & +1 🛡️ awal (tanpa OP). Buka di Level 5.',
+    rebirthBonusNote: 'EXP naik 150 lalu +40/level. Bonus Rebirth: +1 EXP/quest positif & +1 🛡️ awal (tanpa OP). Buka di Level 5.',
     rebirthConfirm: 'Mulai siklus Rebirth baru? Level & EXP siklus ini kembali ke awal, riwayat tetap aman, dan kamu dapat bonus kecil (+1 EXP/quest & +1 Shield).',
     resetProgressConfirm: 'Reset EXP siklus ini, streak & riwayat ke awal (kebiasaan tetap disimpan)?',
     resetAllConfirm: 'Hapus SEMUA data termasuk kebiasaan kustom dan mulai benar-benar dari nol?',
@@ -139,7 +139,7 @@ const I18N = {
     rebirthBtn: 'Rebirth (Min. Lv.5)',
     resetProgressBtn: 'Reset EXP & Streak',
     resetAllBtn: 'Full Reset',
-    rebirthBonusNote: 'Tiny Rebirth perk: +1 EXP/positive quest & +1 starter 🛡️ (not OP). Unlocks at Level 5.',
+    rebirthBonusNote: 'EXP starts at 150 then +40/level. Tiny Rebirth perk: +1 EXP/positive quest & +1 starter 🛡️. Unlocks at Lv.5.',
     rebirthConfirm: 'Start a new Rebirth cycle? Cycle level & EXP reset, history stays safe, and you gain a tiny bonus (+1 EXP/quest & +1 Shield).',
     resetProgressConfirm: 'Reset current cycle EXP, streak & logs (keep custom habits)?',
     resetAllConfirm: 'Wipe ALL data including custom habits and start fresh from zero?',
@@ -288,8 +288,9 @@ function formatExpBadge(exp) {
   return exp >= 0 ? `+${exp} EXP` : `${exp} EXP`;
 }
 
+// Steeper curve (150 base + 40/level) so multi-quest or heavy/special days remain balanced
 function expNeededForLevel(level) {
-  return 100 + Math.max(0, level - 1) * 20;
+  return 150 + Math.max(0, level - 1) * 40;
 }
 
 function getLevelInfo(cycleExp) {
@@ -318,20 +319,20 @@ function getLevelInfo(cycleExp) {
   };
 }
 
-// Auto-EXP scales subtly with level and grants a tiny +1 per Rebirth on positive quests (not OP)
 function computeAutoExp(difficulty, level, rebirthCount = 0) {
-  const base = DIFFICULTY_BASE_EXP[difficulty] ?? 25;
+  const base = DIFFICULTY_BASE_EXP[difficulty] ?? 20;
   if (base < 0) return base;
-  const levelBonus = Math.floor((level - 1) * (base >= 60 ? 5 : 2));
+  const levelBonus = Math.floor((level - 1) * (base >= 45 ? 4 : 2));
   const rebirthTinyBonus = Math.max(0, rebirthCount) * 1;
   return base + levelBonus + rebirthTinyBonus;
 }
 
 function createDefaultHabits(nowTs) {
   return [
-    { id: 101, name: 'Bangun Pagi / Wake Up Early', liteName: 'Bangun sebelum jam 07.00', subQuests: [], exp: 12, difficulty: 'light', time: '06:00', createdAt: nowTs, repeat: 'daily', days: [], onceDate: null },
-    { id: 102, name: 'Olahraga 20 Menit / Workout', liteName: 'Stretching 5 menit', subQuests: ['Pemanasan 3 mnt', 'Inti 15 mnt', 'Pendinginan 2 mnt'], exp: 25, difficulty: 'medium', time: '17:00', createdAt: nowTs, repeat: 'daily', days: [], onceDate: null },
-    { id: 103, name: 'Belajar / Baca 10 Halaman', liteName: 'Baca 1 halaman saja', subQuests: [], exp: 25, difficulty: 'medium', time: '20:30', createdAt: nowTs, repeat: 'daily', days: [], onceDate: null }
+    { id: 101, name: 'Bangun Pagi / Wake Up Early', liteName: 'Bangun sebelum jam 07.00', subQuests: [], exp: 10, difficulty: 'light', time: '06:00', createdAt: nowTs, repeat: 'daily', days: [], onceDate: null },
+    { id: 102, name: 'Olahraga 20 Menit / Workout', liteName: 'Stretching 5 menit', subQuests: ['Pemanasan 3 mnt', 'Inti 15 mnt', 'Pendinginan 2 mnt'], exp: 20, difficulty: 'medium', time: '17:00', createdAt: nowTs, repeat: 'daily', days: [], onceDate: null },
+    { id: 103, name: 'Belajar / Baca 10 Halaman', liteName: 'Baca 1 halaman saja', subQuests: [], exp: 20, difficulty: 'medium', time: '20:30', createdAt: nowTs, repeat: 'daily', days: [], onceDate: null },
+    { id: 104, name: 'Scroll Berlebihan / Begadang', liteName: '', subQuests: [], exp: -15, difficulty: 'bad', time: '', createdAt: nowTs, repeat: 'daily', days: [], onceDate: null }
   ];
 }
 
@@ -465,11 +466,11 @@ function getStats() {
 
 function countUnlockedBadges(level, stats, totalExp) {
   let count = 0;
-  if (totalExp > 0 || state.lifetimeExp > 0 || state.rebirthCount > 0) count++;
-  if (level >= 3 || state.rebirthCount > 0) count++;
+  if (totalExp > 0 || (state.lifetimeExp || 0) > 0 || (state.rebirthCount || 0) > 0) count++;
+  if (level >= 3 || (state.rebirthCount || 0) > 0) count++;
   if (stats.streak >= 3) count++;
   if (stats.activeDays >= 7) count++;
-  if (totalExp >= 500 || state.lifetimeExp >= 500) count++;
+  if (totalExp >= 500 || (state.lifetimeExp || 0) >= 500) count++;
   if (level >= 10) count++;
   return count;
 }
@@ -1013,7 +1014,7 @@ document.getElementById('habit-form').addEventListener('submit', async e => {
   }
 
   const parsedExp = Number(expInput.value);
-  const safeExp = Number.isFinite(parsedExp) && parsedExp !== 0 ? parsedExp : 25;
+  const safeExp = Number.isFinite(parsedExp) && parsedExp !== 0 ? parsedExp : 20;
   const subQuests = subInput.value
     .split(',')
     .map(s => s.trim())
