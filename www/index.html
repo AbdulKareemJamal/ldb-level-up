@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LDB Level Up Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="levelup-toast" class="toast hidden">
+    <div class="toast-badge">⚡ LEVEL UP!</div>
+    <div id="toast-subtext" class="toast-sub">Level 2 • Pemula Konsisten</div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">LDB</span>
+      <span class="brand-tag" data-i18n="subtitle">LEVEL UP TRACKER</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="lang-toggle" class="pill-btn">ID / EN</button>
+      <button id="card-btn" class="pill-btn accent-outline" data-i18n="levelCardBtn">Kartu Level</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Level & EXP Card -->
+    <section class="card hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="label-muted" data-i18n="currentRank">PERINGKAT SAAT INI</div>
+          <h1 id="level-display">Level 1 — <span id="rank-title">Pemula</span></h1>
+        </div>
+        <div class="streak-pill">🔥 <span id="streak-count">0</span> <span data-i18n="days">Hari</span></div>
+      </div>
+
+      <div class="exp-bar-wrap">
+        <div id="exp-bar-fill" class="exp-bar-fill" style="width: 0%;"></div>
+      </div>
+
+      <div class="exp-meta">
+        <span><strong id="exp-remaining">100</strong> EXP <span data-i18n="toNextLevel">lagi ke level berikutnya</span></span>
+        <span>Total: <strong id="total-exp">0</strong> EXP</span>
+      </div>
+    </section>
+
+    <!-- Add Custom Habit + Reminder -->
+    <section class="card">
+      <div class="section-header">
+        <h2 data-i18n="addHabitTitle">+ Tambah Kebiasaan Kustom</h2>
+      </div>
+      <form id="habit-form" class="habit-form">
+        <input type="text" id="habit-name" required placeholder="Contoh: Bangun Pagi / Olahraga" />
+        <div class="form-row">
+          <div class="field-group">
+            <label for="habit-exp" data-i18n="expReward">Hadiah EXP</label>
+            <input type="number" id="habit-exp" min="5" max="500" value="25" required />
+          </div>
+          <div class="field-group">
+            <label for="habit-time" data-i18n="reminderTime">Pengingat Harian</label>
+            <input type="time" id="habit-time" />
+          </div>
+        </div>
+        <button type="submit" class="primary-btn" data-i18n="saveHabitBtn">Simpan Kebiasaan</button>
+      </form>
+    </section>
+
+    <!-- Today's Habits Checklist -->
+    <section class="card">
+      <div class="section-header">
+        <h2 data-i18n="todayHabits">Kebiasaan Hari Ini</h2>
+        <span id="today-date" class="label-muted"></span>
+      </div>
+      <div id="habit-list" class="habit-list"></div>
+    </section>
+
+    <!-- 7-Day Activity Matrix & Progress Chart -->
+    <section class="card">
+      <div class="section-header">
+        <h2 data-i18n="weeklyGrid">Matriks & Grafik 7 Hari</h2>
+      </div>
+      <div id="week-matrix" class="week-matrix"></div>
+      <svg id="progress-chart" class="progress-chart" viewBox="0 0 320 90" preserveAspectRatio="none"></svg>
+    </section>
+
+    <!-- Badges (Lencana) -->
+    <section class="card">
+      <div class="section-header">
+        <h2 data-i18n="badgesTitle">Lencana</h2>
+        <span id="badge-counter" class="badge-count">0/6</span>
+      </div>
+      <div id="badges-grid" class="badges-grid"></div>
+    </section>
+  </main>
+
+  <!-- Shareable Level Summary Modal -->
+  <div id="summary-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="brand-logo">LDB</span>
+        <button id="close-modal" class="close-btn">✕</button>
+      </div>
+      <h3 id="modal-level">Level 1 — Pemula</h3>
+      <div class="summary-stats">
+        <div class="stat-box">
+          <div class="stat-val" id="modal-streak">0</div>
+          <div class="stat-lbl" data-i18n="streakLbl">Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="modal-active-days">0</div>
+          <div class="stat-lbl" data-i18n="activeDaysLbl">Hari Aktif</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="modal-badges">0/6</div>
+          <div class="stat-lbl" data-i18n="badgesTitle">Lencana</div>
+        </div>
+      </div>
+      <div class="label-muted" style="margin-bottom:8px;" data-i18n="heatmapLbl">Heatmap 12 Minggu</div>
+      <div id="heatmap-grid" class="heatmap-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
